@@ -1,0 +1,59 @@
+{% load static %}
+{% spaceless %}
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>{% if title %} {{ title }} {% else %} Welcome to Polarsmith Portal {% endif %}</title>
+        <link href="{% static 'css/assets.css' %}?v=2" rel="stylesheet">
+        <link href="{% static 'css/style.css' %}?v=2" rel="stylesheet">
+        <link href="{% static 'css/animate.min.css' %}" rel="stylesheet">
+
+        <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}">
+        <link rel="stylesheet" href="{% static 'css/owl.theme.default.min.css' %}">
+        <link rel="stylesheet" href="{% static 'font-awesome/css/all.min.css' %}">
+
+        {% for meta in metaProperty %}
+            <meta property="{{ meta.property }}" content="{{ meta.content }}">
+        {% endfor %}
+        {% for meta in metaName %}
+            <meta name="{{ meta.name }}" content="{{ meta.content }}">
+        {% endfor %}
+
+        <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+
+        {% block header %}
+        {% endblock %}
+        <script src="{% static 'js/main.js' %}"></script>
+    </head>
+    <body>
+    <script src="{% static 'js/owl.carousel.min.js' %}"></script>
+
+    <div class="column_alignment">
+        <div class="column_alignment base_margin">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message-{{ message.tags }} row_alignment align_self_center">
+                        <span>{{ message }}</span>
+                        <i class="fas fa-times align_self_center" style="padding: 0 8px"
+                           onclick="close_message(event)"></i>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}
+            {% endblock %}
+        </div>
+    </div>
+    <!-- Dialog Background-->
+    <div id="dialog-background" onclick="closeDialog()"></div>
+    <script>
+        function close_message(event) {
+            var parent = event.target.parentElement;
+            parent.style.right = '-100px';
+            parent.style.opacity = 0;
+        }
+    </script>
+    </body>
+    </html>
+{% endspaceless %}

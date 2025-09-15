@@ -1,0 +1,70 @@
+{% extends 'base/base_page.html' %}
+{% load static %}
+{% block header %}
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        #chatbox {
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 400px;
+            overflow-y: scroll;
+        }
+
+        .user {
+            color: #0b62a4;
+            margin: 5px 0;
+        }
+
+        .bot {
+            color: #2b7a0b;
+            margin: 5px 0;
+        }
+    </style>
+    <script>
+        async function sendMessage() {
+            const msg = document.getElementById("message").value;
+            if (!msg) return;
+            document.getElementById("chatbox").innerHTML += "<div class='user'><b>You:</b> " + msg + "</div>";
+            document.getElementById("message").value = "";
+            const res = await fetch(`/get_response/?message=${encodeURIComponent(msg)}`);
+            const data = await res.json();
+            document.getElementById("chatbox").innerHTML += "<div class='bot'><b>Bot:</b> " + (data.reply || data.error) + "</div>";
+            document.getElementById("chatbox").scrollTop = document.getElementById("chatbox").scrollHeight;
+        }
+
+        async function uploadPDF() {
+            const f = document.getElementById("pdffile").files[0];
+            if (!f) return alert("Choose a file");
+            const form = new FormData();
+            form.append("file", f);
+            const res = await fetch("/upload_pdf/", {method: "POST", body: form});
+            const data = await res.json();
+            alert(JSON.stringify(data));
+        }
+    </script>
+{% endblock %}
+{% block content %}
+
+    <div class="column_alignment">
+        <h2>Company Chatbot (Local Model + RAG)</h2>
+
+        <div id="chatbox">
+            {% for msg in messages %}
+                <div class="user"><b>You:</b> {{ msg.message }}</div>
+                <div class="bot"><b>Bot:</b> {{ msg.response }}</div>
+            {% endfor %}
+        </div>
+
+        <input type="text" id="message" placeholder="Type your question..." style="width:60%;">
+        <button onclick="sendMessage()">Send</button>
+
+        <hr>
+        <h4>Upload company PDF (admin)</h4>
+        <input type="file" id="pdffile" accept="application/pdf">
+        <button onclick="uploadPDF()">Upload & Index</button>
+    </div>
+{% endblock %}
